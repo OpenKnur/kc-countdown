@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KC Project — Countdown</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0a0a0a;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+    }
+
+    .bg-glow {
+      position: fixed;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      filter: blur(150px);
+      opacity: 0.15;
+      pointer-events: none;
+    }
+    .glow-1 { top: -200px; left: -100px; background: #7c3aed; }
+    .glow-2 { bottom: -200px; right: -100px; background: #06b6d4; }
+
+    .container {
+      text-align: center;
+      z-index: 1;
+      padding: 2rem;
+    }
+
+    .label {
+      font-size: 1rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #7c7c8a;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 3rem;
+      line-height: 1.2;
+    }
+    h1 span { color: #7c3aed; }
+
+    .countdown {
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .unit {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 1.5rem 2rem;
+      min-width: 120px;
+      backdrop-filter: blur(10px);
+      transition: transform 0.2s;
+    }
+    .unit:hover { transform: translateY(-4px); }
+
+    .number {
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      font-weight: 900;
+      color: #fff;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .unit-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #7c7c8a;
+      margin-top: 0.5rem;
+    }
+
+    /* Business days */
+    .business-days {
+      margin-top: 2rem;
+      padding: 1.5rem 2.5rem;
+      background: rgba(124, 58, 237, 0.06);
+      border: 1px solid rgba(124, 58, 237, 0.15);
+      border-radius: 16px;
+      display: inline-block;
+    }
+    .bd-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: #7c7c8a;
+      margin-bottom: 0.4rem;
+    }
+    .bd-number {
+      font-size: 2.8rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #7c3aed, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+    .bd-sub {
+      font-size: 0.8rem;
+      color: #52525b;
+      margin-top: 0.4rem;
+    }
+    .bd-sub strong { color: #a78bfa; }
+
+    .progress-wrapper {
+      margin-top: 3rem;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #7c3aed, #06b6d4);
+      border-radius: 3px;
+      transition: width 1s ease;
+    }
+
+    .progress-text {
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+      color: #7c7c8a;
+    }
+    .progress-text strong { color: #a78bfa; }
+
+    .status {
+      margin-top: 2rem;
+      font-size: 0.9rem;
+      color: #52525b;
+    }
+
+    .done {
+      display: none;
+      text-align: center;
+    }
+    .done h1 { color: #22c55e; }
+    .done p { color: #7c7c8a; font-size: 1.2rem; margin-top: 1rem; }
+
+    /* Pulse animation on seconds */
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+    .unit.seconds { animation: pulse 1s ease-in-out infinite; }
+  </style>
+</head>
+<body>
+  <div class="bg-glow glow-1"></div>
+  <div class="bg-glow glow-2"></div>
+
+  <div class="container" id="countdown">
+    <div class="label">Koniec projektu</div>
+    <h1><span>KC</span> odliczanie</h1>
+
+    <div class="countdown">
+      <div class="unit">
+        <div class="number" id="days">00</div>
+        <div class="unit-label">Dni</div>
+      </div>
+      <div class="unit">
+        <div class="number" id="hours">00</div>
+        <div class="unit-label">Godzin</div>
+      </div>
+      <div class="unit">
+        <div class="number" id="minutes">00</div>
+        <div class="unit-label">Minut</div>
+      </div>
+      <div class="unit seconds">
+        <div class="number" id="seconds">00</div>
+        <div class="unit-label">Sekund</div>
+      </div>
+    </div>
+
+    <div class="business-days">
+      <div class="bd-label">Dni robocze do końca</div>
+      <div class="bd-number" id="biz-days">00</div>
+      <div class="bd-sub" id="biz-days-note"></div>
+    </div>
+
+    <div class="progress-wrapper">
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+      </div>
+      <div class="progress-text" id="progress-text"></div>
+    </div>
+
+    <div class="status">1 lipca 2026 · 00:00:00</div>
+  </div>
+
+  <div class="container done" id="done-screen">
+    <h1>🎉 Koniec KC!</h1>
+    <p>Projekt zakończony. Dobrze zrobione, team!</p>
+  </div>
+
+  <script>
+    const END = new Date('2026-07-01T00:00:00');
+    const START = new Date('2026-06-08T00:00:00'); // today-ish baseline
+
+    function isWeekday(d) {
+      const day = d.getDay();
+      return day !== 0 && day !== 6;
+    }
+
+    function countBusinessDays(from, to) {
+      let count = 0;
+      const d = new Date(from);
+      d.setHours(0, 0, 0, 0);
+      const end = new Date(to);
+      end.setHours(0, 0, 0, 0);
+      while (d < end) {
+        if (isWeekday(d)) count++;
+        d.setDate(d.getDate() + 1);
+      }
+      return count;
+    }
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function tick() {
+      const now = new Date();
+      const diff = END - now;
+
+      if (diff <= 0) {
+        document.getElementById('countdown').style.display = 'none';
+        document.getElementById('done-screen').style.display = 'block';
+        return;
+      }
+
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+
+      document.getElementById('days').textContent = pad(d);
+      document.getElementById('hours').textContent = pad(h);
+      document.getElementById('minutes').textContent = pad(m);
+      document.getElementById('seconds').textContent = pad(s);
+
+      // Business days
+      const bizTotal = countBusinessDays(START, END);
+      const bizElapsed = countBusinessDays(START, now);
+      const bizLeft = countBusinessDays(now, END);
+      document.getElementById('biz-days').textContent = pad(bizLeft);
+      document.getElementById('biz-days-note').innerHTML =
+        `Minęło <strong>${bizElapsed}</strong> z <strong>${bizTotal}</strong> dni roboczych`;
+
+      // Progress (from START to END)
+      const totalMs = END - START;
+      const elapsed = now - START;
+      const pct = Math.min(100, Math.max(0, (elapsed / totalMs) * 100));
+      document.getElementById('progress-fill').style.width = pct.toFixed(1) + '%';
+      document.getElementById('progress-text').innerHTML =
+        `<strong>${pct.toFixed(1)}%</strong> czasu minęło`;
+    }
+
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>
